@@ -1,0 +1,278 @@
+Session 16 Task
+
+Implement a simple graph that allows adding people and creating friendships between them.
+
+Create a Graph class with:
+
+A way to add a person (as a node)
+
+A way to add a friendship between two people (as an undirected edge)
+
+A method to print the network
+
+#include <iostream>
+#include <map>
+#include <vector>
+#include <string>
+using namespace std;
+
+// تعريف كلاس Graph
+class Graph {
+private:
+    // نستخدم map عشان نربط اسم الشخص (string) بقائمة أصدقائه (vector)
+    map<string, vector<string>> adjList;
+
+public:
+    // إضافة شخص جديد للشبكة
+    void addPerson(const string& name) {
+        if (adjList.find(name) == adjList.end()) {
+            adjList[name] = {}; // لو مش موجود نعمله entry فاضية
+            cout << name << " added to the network.\n";
+        } else {
+            cout << name << " already exists in the network.\n";
+        }
+    }
+
+    // إضافة صداقة بين شخصين (undirected edge)
+    void addFriendship(const string& person1, const string& person2) {
+        if (adjList.find(person1) == adjList.end() || adjList.find(person2) == adjList.end()) {
+            cout << "One or both persons not found in the network.\n";
+            return;
+        }
+        // نضيف كل واحد عند التاني (undirected)
+        adjList[person1].push_back(person2);
+        adjList[person2].push_back(person1);
+        cout << "Friendship created between " << person1 << " and " << person2 << ".\n";
+    }
+
+    // طباعة الشبكة
+    void printNetwork() {
+        cout << "\nSocial Network:\n";
+        for (auto& person : adjList) {
+            cout << person.first << " -> ";
+            for (auto& friendName : person.second) {
+                cout << friendName << " ";
+            }
+            cout << endl;
+        }
+    }
+};
+
+// دالة main للتجربة
+int main() {
+    Graph network;
+
+    // إضافة أشخاص
+    network.addPerson("Alice");
+    network.addPerson("Bob");
+    network.addPerson("Charlie");
+
+    // عمل صداقات
+    network.addFriendship("Alice", "Bob");
+    network.addFriendship("Alice", "Charlie");
+
+    // طباعة الشبكة
+    network.printNetwork();
+
+    return 0;
+}
+
+
+_____________________________________________________________
+Alice added to the network.
+Bob added to the network.
+Charlie added to the network.
+Friendship created between Alice and Bob.
+Friendship created between Alice and Charlie.
+
+Social Network:
+Alice -> Bob Charlie 
+Bob -> Alice 
+Charlie -> Alice 
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+upgrad::
+________
+
+✨ التعديلات الجديدة
+إزالة شخص من الشبكة مع حذف جميع صداقاته.
+
+إزالة صداقة بين شخصين.
+
+البحث عن شخص في الشبكة (يعرفك إذا كان موجودًا وأصدقاءه).
+
+___________________________________________________
+//<code>//
+
+#include <iostream>
+#include <map>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+class Graph {
+private:
+    map<string, vector<string>> adjList;
+
+public:
+    // إضافة شخص
+    void addPerson(const string& name) {
+        if (adjList.find(name) == adjList.end()) {
+            adjList[name] = {};
+            cout << name << " added to the network.\n";
+        } else {
+            cout << name << " already exists in the network.\n";
+        }
+    }
+
+    // إضافة صداقة
+    void addFriendship(const string& person1, const string& person2) {
+        if (adjList.find(person1) == adjList.end() || adjList.find(person2) == adjList.end()) {
+            cout << "One or both persons not found in the network.\n";
+            return;
+        }
+        adjList[person1].push_back(person2);
+        adjList[person2].push_back(person1);
+        cout << "Friendship created between " << person1 << " and " << person2 << ".\n";
+    }
+
+    // إزالة صداقة
+    void removeFriendship(const string& person1, const string& person2) {
+        if (adjList.find(person1) == adjList.end() || adjList.find(person2) == adjList.end()) {
+            cout << "One or both persons not found in the network.\n";
+            return;
+        }
+        auto& friends1 = adjList[person1];
+        auto& friends2 = adjList[person2];
+
+        friends1.erase(remove(friends1.begin(), friends1.end(), person2), friends1.end());
+        friends2.erase(remove(friends2.begin(), friends2.end(), person1), friends2.end());
+
+        cout << "Friendship removed between " << person1 << " and " << person2 << ".\n";
+    }
+
+    // إزالة شخص من الشبكة
+    void removePerson(const string& name) {
+        if (adjList.find(name) == adjList.end()) {
+            cout << name << " not found in the network.\n";
+            return;
+        }
+        // إزالة الشخص من قوائم الأصدقاء عند الآخرين
+        for (auto& [person, friends] : adjList) {
+            friends.erase(remove(friends.begin(), friends.end(), name), friends.end());
+        }
+        adjList.erase(name);
+        cout << name << " removed from the network.\n";
+    }
+
+    // البحث عن شخص
+    void searchPerson(const string& name) {
+        if (adjList.find(name) == adjList.end()) {
+            cout << name << " not found in the network.\n";
+            return;
+        }
+        cout << name << " is in the network. Friends: ";
+        for (auto& friendName : adjList[name]) {
+            cout << friendName << " ";
+        }
+        cout << endl;
+    }
+
+    // طباعة الشبكة
+    void printNetwork() {
+        cout << "\nSocial Network:\n";
+        for (auto& [person, friends] : adjList) {
+            cout << person << " -> ";
+            for (auto& friendName : friends) {
+                cout << friendName << " ";
+            }
+            cout << endl;
+        }
+    }
+};
+
+int main() {
+    Graph network;
+
+    // إضافة أشخاص
+    network.addPerson("Alice");
+    network.addPerson("Bob");
+    network.addPerson("Charlie");
+    network.addPerson("David");
+
+    // صداقات
+    network.addFriendship("Alice", "Bob");
+    network.addFriendship("Alice", "Charlie");
+    network.addFriendship("Bob", "David");
+
+    // طباعة الشبكة
+    network.printNetwork();
+
+    // بحث
+    network.searchPerson("Alice");
+    network.searchPerson("Eve");
+
+    // إزالة صداقة
+    network.removeFriendship("Alice", "Bob");
+    network.printNetwork();
+
+    // إزالة شخص
+    network.removePerson("Charlie");
+    network.printNetwork();
+
+    return 0;
+}
+
+
+----------------------------------------------------
+
+
+Alice added to the network.
+Bob added to the network.
+Charlie added to the network.
+David added to the network.
+Friendship created between Alice and Bob.
+Friendship created between Alice and Charlie.
+Friendship created between Bob and David.
+
+Social Network:
+Alice -> Bob Charlie 
+Bob -> Alice David 
+Charlie -> Alice 
+David -> Bob 
+Alice is in the network. Friends: Bob Charlie 
+Eve not found in the network.
+Friendship removed between Alice and Bob.
+
+Social Network:
+Alice -> Charlie 
+Bob -> David 
+Charlie -> Alice 
+David -> Bob 
+Charlie removed from the network.
+
+Social Network:
+Alice -> 
+Bob -> David 
+David -> Bob 
+
+
+=== Code Execution Successful ===
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
